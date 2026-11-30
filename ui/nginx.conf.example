@@ -11,6 +11,8 @@ server {
 
   # Same-origin proxy to Azure DevOps REST API.
   location /ado/ {
+    # Only the app's own pages (the browser sets this header; pages can't fake it).
+    if ($http_sec_fetch_site != "same-origin") { return 403; }
     rewrite ^/ado/(.*)$ /$1 break;
     proxy_pass https://dev.azure.com;
     proxy_set_header Host dev.azure.com;
@@ -25,6 +27,8 @@ server {
   # Same-origin proxy to Azure DevOps Release Management API (vsrm subdomain).
   # Required for release pipeline tools (Export Release Variables, Release Pipeline Mapping).
   location /vsrm/ {
+    # Only the app's own pages (the browser sets this header; pages can't fake it).
+    if ($http_sec_fetch_site != "same-origin") { return 403; }
     rewrite ^/vsrm/(.*)$ /$1 break;
     proxy_pass https://vsrm.dev.azure.com;
     proxy_set_header Host vsrm.dev.azure.com;
@@ -37,6 +41,8 @@ server {
   # search. Needs a resolver because the upstream host is per request.
   resolver 1.1.1.1 8.8.8.8 valid=300s ipv6=off;
   location ~ ^/jira/(?<jira_site>[a-z0-9][a-z0-9-]{0,62})/(?<jira_path>rest/.*)$ {
+    # Only the app's own pages (the browser sets this header; pages can't fake it).
+    if ($http_sec_fetch_site != "same-origin") { return 403; }
     set $jira_allowed "no";
     if ($request_method = GET) { set $jira_allowed "yes"; }
     set $jira_search "$request_method:$jira_path";

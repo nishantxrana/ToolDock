@@ -127,7 +127,7 @@ Proxy notes:
 
 - `Authorization: Basic` is encoding, not encryption. Verify that your deployment's access logs and WAF rules do not capture request headers - [nginx.conf.example](ui/nginx.conf.example) calls this out inline.
 - **Security headers** ([vercel.json](ui/vercel.json), [netlify.toml](ui/netlify.toml), [nginx.conf.example](ui/nginx.conf.example)): a strict Content-Security-Policy (`connect-src 'self'`, so page script can only talk to this site's proxy; scripts only from this site plus the hashed inline theme script), `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `nosniff`, HSTS and a locked-down `Permissions-Policy`. If you edit the inline script in `index.html`, update the hash; `npm test` fails when they don't match. `npm run preview` serves the same headers locally.
-- The proxy paths (`/ado/*`, `/vsrm/*`, `/jira/*`) are protected by [Vercel Edge Middleware](ui/middleware.ts): `GET` and `PUT` are forwarded; every `POST`, `PATCH` and `DELETE` must match one exact endpoint the app uses (creating groups, repos, imports, temporary service connections, pipelines, work items, attachments, comments, area/iteration paths...), everything else gets `405`. `/jira/{site}` only reaches `{site}.atlassian.net`, only for `GET` plus the issue search, and forwards only the headers Jira needs. Requests whose `Origin` or `Referer` header does not match the app's domain are rejected with `403`. Set the `ALLOWED_ORIGIN` environment variable in your Vercel dashboard to your live domain (e.g. `https://tooldock.notbatman.me`) to activate the origin check - without it the check is skipped (safe for local dev). `VERCEL_URL` (injected automatically by Vercel) additionally covers the `.vercel.app` deployment URL so both domains work without extra config.
+- The proxy paths (`/ado/*`, `/vsrm/*`, `/jira/*`) are protected by [Vercel Edge Middleware](ui/middleware.ts): `GET` and `PUT` are forwarded; every `POST`, `PATCH` and `DELETE` must match one exact endpoint the app uses (creating groups, repos, imports, temporary service connections, pipelines, work items, attachments, comments, area/iteration paths...), everything else gets `405`. `/jira/{site}` only reaches `{site}.atlassian.net`, only for `GET` plus the issue search, and forwards only the headers Jira needs. Every proxy request must carry `Sec-Fetch-Site: same-origin`, a header the browser sets itself that other sites' pages can't fake; anything else (another site, a sibling subdomain, a missing header) gets `403`. There is no Origin/Referer fallback and nothing to configure. The dev server and [nginx.conf.example](ui/nginx.conf.example) apply the same rule; Netlify can't.
 - The proxy still forwards any valid PAT supplied by the caller. HTTPS-only deployment and keeping the domain off shared infrastructure remain important.
 
 ## Scripts
@@ -161,13 +161,7 @@ cd ui && npm run build
 
 Jira Data Center/Server on a private network can't be reached from a hosted deployment; run ToolDock yourself inside that network for it. Before releasing, run `npm audit` from `ui/` and review the result.
 
-Point the host's root directory at `ui/`. One environment variable to set on your host:
-
-| Variable         | Value                     | Purpose                                              |
-| ---------------- | ------------------------- | ---------------------------------------------------- |
-| `ALLOWED_ORIGIN` | `https://your-domain.com` | Activates the proxy origin check (Vercel middleware) |
-
-Organization and PAT are entered in the UI at runtime - no other env vars needed.
+Point the host's root directory at `ui/`. No server environment variables are needed: organization and PAT are entered in the UI at runtime.
 
 ## Tech stack
 

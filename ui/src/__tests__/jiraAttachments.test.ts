@@ -66,7 +66,7 @@ describe('Jira attachment downloads', () => {
     );
     const res = (await proxy(
       new Request('https://tooldock.test/jira/acme/rest/api/3/attachment/content/77', {
-        headers: { authorization: 'Basic abc' },
+        headers: { authorization: 'Basic abc', 'sec-fetch-site': 'same-origin' },
       }),
     )) as Response;
     expect(res.status).toBe(200);
@@ -88,7 +88,9 @@ describe('Jira attachment downloads', () => {
       ),
     );
     const res = (await proxy(
-      new Request('https://tooldock.test/jira/acme/rest/api/3/attachment/content/77'),
+      new Request('https://tooldock.test/jira/acme/rest/api/3/attachment/content/77', {
+        headers: { 'sec-fetch-site': 'same-origin' },
+      }),
     )) as Response;
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBeNull();

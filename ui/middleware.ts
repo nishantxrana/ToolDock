@@ -11,17 +11,12 @@
  *     https://{site}.atlassian.net, the site must be a plain subdomain label,
  *     and only GET plus POST to /rest/api/3/search/jql are allowed. Only the
  *     headers Jira needs are forwarded.
- *  3. Origin / Referer check - rejects requests whose Origin or Referer
- *     header does not match the app's own domain. Skipped when
- *     ALLOWED_ORIGIN is not set (local dev).
+ *  3. Same-origin only - every request must carry Sec-Fetch-Site:
+ *     same-origin, which the browser sets itself and other sites' pages
+ *     can't fake. Anything else (cross-site, same-site, none, missing) gets
+ *     403. There is no Origin/Referer fallback and no configuration.
  *
  * Request headers and bodies are never logged.
- *
- * ALLOWED_ORIGIN  - set in Vercel dashboard → Settings → Environment
- *                   Variables. Primary custom domain, e.g.
- *                   https://tooldock.example.com
- * VERCEL_URL      - injected automatically by Vercel; covers the
- *                   .vercel.app deployment URL as a fallback.
  */
 
 const READ_WRITE_METHODS = new Set(['GET', 'PUT']);
@@ -97,24 +92,12 @@ export function jiraTarget(method: string, pathname: string): string | null {
   return allowed ? `https://${site}.atlassian.net${rest}` : null;
 }
 
-function getAllowedOrigins(): string[] {
-  const origins: string[] = [];
-  const primary = process.env.ALLOWED_ORIGIN?.trim();
-  if (primary) origins.push(primary);
-  // VERCEL_URL is the raw hostname (no https://) injected by Vercel.
-  const vercelUrl = process.env.VERCEL_URL?.trim();
-  if (vercelUrl) origins.push(`https://${vercelUrl}`);
-  return origins;
-}
-
-function isOriginAllowed(request: Request): boolean {
-  const allowed = getAllowedOrigins();
-  if (allowed.length === 0) return true; // dev - no check
-  const origin = request.headers.get('origin') ?? '';
-  const referer = request.headers.get('referer') ?? '';
-  // Compare whole origins, so https://app.com.evil.com can't pass as https://app.com.
-  const matches = (value: string, o: string) => value === o || value.startsWith(`${o}/`);
-  return allowed.some((o) => matches(origin, o) || matches(referer, o));
+/**
+ * Only the app's own pages may use the proxy. Browsers send Sec-Fetch-Site on
+ * every request, set it themselves, and never let page script change it.
+ */
+export function isOriginAllowed(request: Request): boolean {
+  return request.headers.get('sec-fetch-site') === 'same-origin';
 }
 
 async function proxyJira(request: Request, upstream: string, search: string): Promise<Response> {
