@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isMethodAllowed, jiraTarget } from '../../middleware';
+import proxy, { isMethodAllowed, isOriginAllowed, jiraTarget } from '../../middleware';
 
 describe('proxy method allow-list', () => {
   it('allows reads and updates under the proxy', () => {
@@ -108,5 +108,38 @@ describe('Jira proxy', () => {
       expect(jiraTarget('GET', path), path).toBeNull();
       expect(isMethodAllowed('GET', path), path).toBe(false);
     }
+  });
+});
+
+describe('proxy same-origin rule', () => {
+  const req = (headers: Record<string, string>) =>
+    new Request('https://app.example.com/ado/contoso/_apis/projects', { headers });
+
+  it("accepts only the app's own pages", () => {
+    expect(isOriginAllowed(req({ 'sec-fetch-site': 'same-origin' }))).toBe(true);
+  });
+
+  it('rejects other sites, sibling subdomains, typed URLs and missing headers', () => {
+    expect(isOriginAllowed(req({ 'sec-fetch-site': 'cross-site' }))).toBe(false);
+    expect(isOriginAllowed(req({ 'sec-fetch-site': 'same-site' }))).toBe(false);
+    expect(isOriginAllowed(req({ 'sec-fetch-site': 'none' }))).toBe(false);
+    expect(isOriginAllowed(req({}))).toBe(false);
+  });
+
+  it('ignores a matching Origin or Referer: there is no fallback', () => {
+    expect(
+      isOriginAllowed(
+        req({ origin: 'https://app.example.com', referer: 'https://app.example.com/' }),
+      ),
+    ).toBe(false);
+  });
+
+  it('refuses a request before it reaches Azure DevOps or Jira', async () => {
+    const ado = (await proxy(req({ 'sec-fetch-site': 'cross-site' }))) as Response;
+    expect(ado.status).toBe(403);
+    const jira = (await proxy(
+      new Request('https://app.example.com/jira/acme/rest/api/3/myself'),
+    )) as Response;
+    expect(jira.status).toBe(403);
   });
 });

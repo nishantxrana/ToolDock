@@ -18,8 +18,13 @@ function edgeMiddlewareInDev(): Plugin {
         if (!/^\/(ado|vsrm|jira)\//.test(url)) return next();
         const pathname = url.split('?')[0]!;
         if (!url.startsWith('/jira/')) {
-          if (req.method === 'OPTIONS' || isMethodAllowed(req.method ?? 'GET', pathname))
-            return next();
+          if (req.method === 'OPTIONS') return next();
+          if (req.headers['sec-fetch-site'] !== 'same-origin') {
+            res.statusCode = 403;
+            res.end('Forbidden');
+            return;
+          }
+          if (isMethodAllowed(req.method ?? 'GET', pathname)) return next();
           res.statusCode = 405;
           res.end('Method Not Allowed');
           return;
