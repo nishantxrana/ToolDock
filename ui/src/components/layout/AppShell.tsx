@@ -3,11 +3,13 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { CommandPalette } from './CommandPalette';
+import { usePageMeta } from '@/lib/hooks/usePageMeta';
 
 /** Main layout: sidebar rail (brand, tools, connection) + content panel. */
 export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
+  usePageMeta(pathname);
 
   // Each tool starts at the top, and the mobile drawer closes on navigation.
   useEffect(() => {

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /ado/
+Disallow: /vsrm/
+Disallow: /jira/
+
+Sitemap: https://tooldock.nishantxrana.com/sitemap.xml

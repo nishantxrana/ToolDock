@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://tooldock.nishantxrana.com/</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/connect</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/variable-search</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/generate-appsettings</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/compare-appsettings</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/variable-group-diff</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/multi-group-compare</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/copy-missing-keys</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/csv-import</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/copy-group</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/export-group</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/export-all-groups</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/export-release-vars</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/release-group-mapping</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/duplicate-finder</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/tools/sort-appsettings</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/migrate</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/migrate/variable-groups</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/migrate/repos</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/migrate/pipelines</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/migrate/boards</loc></url>
+  <url><loc>https://tooldock.nishantxrana.com/migrate/jira</loc></url>
+</urlset>
